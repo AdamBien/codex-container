@@ -1,0 +1,29 @@
+#!/bin/zsh
+set -eu
+
+mkdir -p -m 700 "$HOME/.c2"
+
+run_args=()
+if [[ -t 0 && -t 1 ]]; then
+  run_args+=(-t)
+fi
+
+if [[ -d "$HOME/.agents/skills" ]]; then
+  run_args+=(--mount "type=bind,source=$HOME/.agents/skills,target=/root/.agents/skills,readonly")
+fi
+if [[ -d "$HOME/.codex/skills" ]]; then
+  run_args+=(--mount "type=bind,source=$HOME/.codex/skills,target=/etc/codex/skills,readonly")
+fi
+
+if [[ -n ${C2_DIR:-} ]]; then
+  if [[ ! -d "$C2_DIR" ]]; then
+    print -u2 "c2: directory not found: $C2_DIR"
+    exit 1
+  fi
+  run_args+=(--mount "type=bind,source=${C2_DIR:A},target=${C2_DIR:A},readonly")
+fi
+
+exec container run --rm -i -c 8 -m 32G \
+  -v "$PWD:$PWD" -w "$PWD" \
+  -v "$HOME/.c2:/root/.codex" \
+  "${run_args[@]}" codex-container codex --dangerously-bypass-approvals-and-sandbox "$@"
