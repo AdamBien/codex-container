@@ -10,13 +10,16 @@ RUN dnf install -y git tar gzip findutils procps-ng which \
 
 ARG CODEX_VERSION=latest
 ARG CODEX_CACHEBUST=0
+ENV PATH="/opt/codex/bin:${PATH}"
 RUN echo "cachebust=${CODEX_CACHEBUST}" \
     && release=download/rust-v${CODEX_VERSION} \
     && if [ "${CODEX_VERSION}" = latest ]; then release=latest/download; fi \
-    && binary=codex-$(uname -m)-unknown-linux-musl \
-    && curl -fsSL https://github.com/openai/codex/releases/${release}/${binary}.tar.gz \
-    | tar -xz -C /usr/local/bin \
-    && mv /usr/local/bin/${binary} /usr/local/bin/codex \
+    && package=codex-package-$(uname -m)-unknown-linux-musl \
+    && mkdir -p /opt/codex \
+    && curl -fsSL https://github.com/openai/codex/releases/${release}/${package}.tar.gz \
+    | tar -xz -C /opt/codex \
+    && test -f /opt/codex/codex-package.json \
+    && test -x /opt/codex/bin/codex-exec-server \
     && codex --version
 
 ENV CODEX_HOME=/root/.codex
