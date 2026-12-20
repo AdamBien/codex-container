@@ -62,3 +62,7 @@ container build --build-arg CODEX_CACHEBUST=$(date +%s) -t codex-container .
 ```sh
 container build --build-arg CODEX_VERSION=0.179.0 -t codex-container .
 ```
+
+---
+
+Skills for AI-assisted development: [airails.dev](https://airails.dev). See you at the [airhacks.live](https://airhacks.live) and [airhacks.university](https://airhacks.university) workshops.
